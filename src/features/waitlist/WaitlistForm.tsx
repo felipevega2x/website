@@ -13,9 +13,7 @@ import { Textarea } from "@/components/ui/textarea";
 import { Button } from "@/components/ui/button";
 import { ShineBorder } from "@/components/ui/shine-border";
 
-const FORMSPREE_ENDPOINT = "https://formspree.io/f/xyzndpdo";
-
-type Status = "idle" | "ok" | "error";
+type Status = "idle" | "ok" | "duplicate" | "error";
 
 export default function WaitlistForm() {
   const [email, setEmail] = useState("");
@@ -23,6 +21,7 @@ export default function WaitlistForm() {
   const [message, setMessage] = useState("");
   const [isSubmitting, setIsSubmitting] = useState(false);
   const [status, setStatus] = useState<Status>("idle");
+  const [errorMessage, setErrorMessage] = useState("");
 
   const [botField, setBotField] = useState("");
 
@@ -32,34 +31,45 @@ export default function WaitlistForm() {
   const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
     setStatus("idle");
+    setErrorMessage("");
 
     if (botField) return;
 
     if (!validateEmail(email)) {
       setStatus("error");
+      setErrorMessage("Please check your email and try again.");
       return;
     }
 
     setIsSubmitting(true);
 
     try {
-      const res = await fetch(FORMSPREE_ENDPOINT, {
+      const res = await fetch("/api/waitlist", {
         method: "POST",
-        headers: {
-          "Content-Type": "application/json",
-          Accept: "application/json",
-        },
+        headers: { "Content-Type": "application/json" },
         body: JSON.stringify({
           email,
-          company,
-          message,
-          _gotcha: botField,
-          _subject: "New waitlist signup · Acta",
-          page: typeof window !== "undefined" ? window.location.href : "",
+          company_name: company,
+          use_case: message,
         }),
       });
 
-      if (!res.ok) throw new Error("Submission failed");
+      if (res.status === 409) {
+        setStatus("duplicate");
+        return;
+      }
+
+      if (res.status === 400) {
+        setStatus("error");
+        setErrorMessage("Please check your email and try again.");
+        return;
+      }
+
+      if (!res.ok) {
+        setStatus("error");
+        setErrorMessage("Something went wrong. Please try again later.");
+        return;
+      }
 
       setEmail("");
       setCompany("");
@@ -67,6 +77,7 @@ export default function WaitlistForm() {
       setStatus("ok");
     } catch {
       setStatus("error");
+      setErrorMessage("Something went wrong. Please try again later.");
     } finally {
       setIsSubmitting(false);
     }
@@ -141,9 +152,14 @@ export default function WaitlistForm() {
                 Thank you! We will contact you soon.
               </p>
             )}
+            {status === "duplicate" && (
+              <p className="text-sm text-yellow-400 text-center">
+                This email is already on the waitlist.
+              </p>
+            )}
             {status === "error" && (
               <p className="text-sm text-red-500 text-center">
-                Something went wrong. Please check your email and try again.
+                {errorMessage}
               </p>
             )}
           </form>
