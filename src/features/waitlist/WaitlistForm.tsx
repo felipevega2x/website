@@ -158,9 +158,7 @@ export default function WaitlistForm() {
               </p>
             )}
             {status === "error" && (
-              <p className="text-sm text-red-500 text-center">
-                {errorMessage}
-              </p>
+              <p className="text-sm text-red-500 text-center">{errorMessage}</p>
             )}
           </form>
         </CardContent>

@@ -6,7 +6,7 @@ import { Globe, Link2, ShieldCheck, ChevronDown } from "lucide-react";
 import { cn } from "@/lib/utils";
 
 const ease = [0.4, 0, 0.2, 1] as const; // smooth ease-out
-const OPEN_DELAY = 0.10; // mini delay before opening (seconds)
+const OPEN_DELAY = 0.1; // mini delay before opening (seconds)
 const OPEN_DURATION = 0.4; // slightly longer for smoother feel
 
 type Step = {
@@ -211,10 +211,7 @@ export default function HowItWorks() {
   const baseId = useId();
 
   return (
-    <section
-      aria-labelledby="how-it-works-heading"
-      className="relative w-full"
-    >
+    <section aria-labelledby="how-it-works-heading" className="relative w-full">
       {/* Section label */}
       <p
         id="how-it-works-label"

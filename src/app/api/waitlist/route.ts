@@ -40,7 +40,9 @@ export async function POST(request: Request) {
 
       console.error("[api/waitlist] Supabase error:", error.message);
       return NextResponse.json(
-        { error: "Waitlist is temporarily unavailable. Please try again later." },
+        {
+          error: "Waitlist is temporarily unavailable. Please try again later.",
+        },
         { status: 503 }
       );
     }
